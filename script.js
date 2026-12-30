@@ -1853,13 +1853,31 @@ async function handleSignup(event) {
    FORGOT PASSWORD — SEND RESET LINK
 ========================= */
 
+/*
+ * Public live site. Reset links must always open a page
+ * that works, even when the user is not running a local server.
+ */
+const PASSWORD_RESET_SITE_URL =
+    "https://j-syro-qfe80f-preview.freebuff.site/";
+
+
 function getPasswordResetRedirectUrl() {
     const url = new URL(window.location.href);
 
-    url.hash = "";
-    url.search = "";
+    const isLocal =
+        url.protocol === "file:" ||
+        url.hostname === "localhost" ||
+        url.hostname === "127.0.0.1" ||
+        url.hostname === "[::1]";
 
-    return url.toString();
+    if (!isLocal && url.protocol === "https:") {
+        url.hash = "";
+        url.search = "";
+
+        return url.toString();
+    }
+
+    return PASSWORD_RESET_SITE_URL;
 }
 
 
