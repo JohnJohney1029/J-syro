@@ -58,9 +58,10 @@
         >
             <span class="brand-logo">
                 <img
-                    src="logo.png"
-                    alt="J-SYRO"
+                    src="js-logo.png"
+                    alt="J-SYRO eagle logo"
                 >
+                <span class="brand-text">J-SYRO</span>
             </span>
         </a>
 
@@ -152,7 +153,7 @@
     >
 
         <img
-            src="old hero.jpeg"
+            src="Neon Eagle Coding Emblem.png"
             alt="J-SYRO coding workspace and brand"
             class="hero-image"
         >
@@ -887,9 +888,11 @@
                 <span class="auth-logo">
 
                     <img
-                        src="logo.png"
-                        alt="J-SYRO"
+                        src="js-logo.png"
+                        alt="J-SYRO eagle logo"
                     >
+
+                    <span class="brand-text">J-SYRO</span>
 
                 </span>
 
@@ -911,6 +914,7 @@
             <!-- LOGIN / SIGNUP TABS -->
             <div
                 class="auth-tabs"
+                id="authTabs"
                 role="tablist"
                 aria-label="Account options"
             >
@@ -1004,6 +1008,19 @@
     </div>
 
 </div>
+
+
+                <p class="auth-forgot-row">
+
+                    <button
+                        type="button"
+                        class="auth-forgot-link"
+                        onclick="showForgotPasswordForm()"
+                    >
+                        Forgot password?
+                    </button>
+
+                </p>
 
 
                 <button
@@ -1147,6 +1164,126 @@
                     </button>
 
                 </p>
+
+            </form>
+
+
+            <!-- FORGOT PASSWORD FORM -->
+            <form
+                class="auth-form"
+                id="forgotForm"
+                onsubmit="handleForgotPassword(event)"
+                hidden
+            >
+
+                <div class="auth-field">
+
+                    <label for="forgotEmail">
+                        Email address
+                    </label>
+
+                    <input
+                        id="forgotEmail"
+                        name="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+
+                <button
+                    class="auth-submit"
+                    type="submit"
+                >
+                    Send reset link
+                </button>
+
+
+                <p class="auth-switch-text">
+
+                    Remember your password?
+
+                    <button
+                        type="button"
+                        onclick="showLoginForm()"
+                    >
+                        Back to log in
+                    </button>
+
+                </p>
+
+            </form>
+
+
+            <!-- NEW PASSWORD FORM (opened from the reset email link) -->
+            <form
+                class="auth-form"
+                id="newPasswordForm"
+                onsubmit="handleNewPassword(event)"
+                hidden
+            >
+
+                <div class="auth-field">
+
+                    <label for="newPassword">
+                        New password
+                    </label>
+
+                    <div class="password-input-wrap">
+
+                        <input
+                            id="newPassword"
+                            name="password"
+                            type="password"
+                            placeholder="Minimum 6 characters"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-eye-btn"
+                            id="newPasswordToggle"
+                            aria-label="Show password"
+                            title="Show password"
+                        >
+                            👁
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="auth-field">
+
+                    <label for="newPasswordConfirm">
+                        Confirm new password
+                    </label>
+
+                    <input
+                        id="newPasswordConfirm"
+                        name="confirmPassword"
+                        type="password"
+                        placeholder="Enter password again"
+                        autocomplete="new-password"
+                        minlength="6"
+                        required
+                    >
+
+                </div>
+
+
+                <button
+                    class="auth-submit"
+                    type="submit"
+                >
+                    Update password
+                </button>
 
             </form>
 

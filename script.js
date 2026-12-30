@@ -872,6 +872,27 @@ function showLoginForm() {
     loginForm.hidden = false;
     signupForm.hidden = true;
 
+    const forgotForm =
+        document.getElementById("forgotForm");
+
+    const newPasswordForm =
+        document.getElementById("newPasswordForm");
+
+    const authTabs =
+        document.getElementById("authTabs");
+
+    if (forgotForm) {
+        forgotForm.hidden = true;
+    }
+
+    if (newPasswordForm) {
+        newPasswordForm.hidden = true;
+    }
+
+    if (authTabs) {
+        authTabs.hidden = false;
+    }
+
     if (loginTab) {
         loginTab.classList.add("active");
 
@@ -934,6 +955,27 @@ function showSignupForm() {
     loginForm.hidden = true;
     signupForm.hidden = false;
 
+    const forgotForm =
+        document.getElementById("forgotForm");
+
+    const newPasswordForm =
+        document.getElementById("newPasswordForm");
+
+    const authTabs =
+        document.getElementById("authTabs");
+
+    if (forgotForm) {
+        forgotForm.hidden = true;
+    }
+
+    if (newPasswordForm) {
+        newPasswordForm.hidden = true;
+    }
+
+    if (authTabs) {
+        authTabs.hidden = false;
+    }
+
     if (loginTab) {
         loginTab.classList.remove(
             "active"
@@ -965,6 +1007,176 @@ function showSignupForm() {
     }
 
     clearAuthMessage();
+}
+
+
+/* =========================
+   FORGOT PASSWORD FORM
+========================= */
+
+function showForgotPasswordForm(prefillEmail) {
+    const loginForm =
+        document.getElementById("loginForm");
+
+    const signupForm =
+        document.getElementById("signupForm");
+
+    const forgotForm =
+        document.getElementById("forgotForm");
+
+    const newPasswordForm =
+        document.getElementById("newPasswordForm");
+
+    const authTabs =
+        document.getElementById("authTabs");
+
+    const title =
+        document.getElementById("authTitle");
+
+    const subtitle =
+        document.getElementById(
+            "authSubtitle"
+        );
+
+    if (!loginForm || !signupForm || !forgotForm) {
+        return;
+    }
+
+    const modal =
+        document.getElementById("authModal");
+
+    if (modal && !modal.classList.contains("active")) {
+        openLogin();
+    }
+
+    loginForm.hidden = true;
+    signupForm.hidden = true;
+
+    if (newPasswordForm) {
+        newPasswordForm.hidden = true;
+    }
+
+    forgotForm.hidden = false;
+
+    if (authTabs) {
+        authTabs.hidden = true;
+    }
+
+    if (title) {
+        title.textContent =
+            "Reset your password";
+    }
+
+    if (subtitle) {
+        subtitle.textContent =
+            "Enter your email and we will send you a reset link.";
+    }
+
+    const forgotEmail =
+        document.getElementById("forgotEmail");
+
+    const loginEmail =
+        document.getElementById("loginEmail");
+
+    if (forgotEmail) {
+
+        if (
+            typeof prefillEmail === "string" &&
+            prefillEmail !== ""
+        ) {
+            forgotEmail.value = prefillEmail;
+        } else if (
+            forgotEmail.value === "" &&
+            loginEmail &&
+            loginEmail.value.trim() !== ""
+        ) {
+            forgotEmail.value =
+                loginEmail.value
+                    .trim()
+                    .toLowerCase();
+        }
+
+        setTimeout(function () {
+            forgotEmail.focus();
+        }, 100);
+    }
+
+    clearAuthMessage();
+}
+
+
+/* =========================
+   NEW PASSWORD FORM
+   (opened from the reset email link)
+========================= */
+
+function showNewPasswordForm() {
+    const loginForm =
+        document.getElementById("loginForm");
+
+    const signupForm =
+        document.getElementById("signupForm");
+
+    const forgotForm =
+        document.getElementById("forgotForm");
+
+    const newPasswordForm =
+        document.getElementById("newPasswordForm");
+
+    const authTabs =
+        document.getElementById("authTabs");
+
+    const title =
+        document.getElementById("authTitle");
+
+    const subtitle =
+        document.getElementById(
+            "authSubtitle"
+        );
+
+    if (!newPasswordForm) {
+        return;
+    }
+
+    if (loginForm) {
+        loginForm.hidden = true;
+    }
+
+    if (signupForm) {
+        signupForm.hidden = true;
+    }
+
+    if (forgotForm) {
+        forgotForm.hidden = true;
+    }
+
+    newPasswordForm.hidden = false;
+
+    if (authTabs) {
+        authTabs.hidden = true;
+    }
+
+    if (title) {
+        title.textContent =
+            "Set a new password";
+    }
+
+    if (subtitle) {
+        subtitle.textContent =
+            "Choose a new password for your J-SYRO account.";
+    }
+
+    clearAuthMessage();
+
+    setTimeout(function () {
+        const input =
+            document.getElementById("newPassword");
+
+        if (input) {
+            input.focus();
+        }
+
+    }, 100);
 }
 
 
@@ -1559,6 +1771,247 @@ async function handleSignup(event) {
 }
 
 /* =========================
+   FORGOT PASSWORD — SEND RESET LINK
+========================= */
+
+function getPasswordResetRedirectUrl() {
+    const url = new URL(window.location.href);
+
+    url.hash = "";
+    url.search = "";
+
+    return url.toString();
+}
+
+
+async function handleForgotPassword(event) {
+    event.preventDefault();
+
+    clearAuthMessage();
+
+    const form = event.currentTarget;
+
+    const emailInput =
+        document.getElementById("forgotEmail");
+
+    if (!emailInput) {
+        return;
+    }
+
+    const email =
+        emailInput.value
+            .trim()
+            .toLowerCase();
+
+
+    /* Validation */
+
+    if (email === "") {
+        showAuthMessage(
+            "Please enter your email address.",
+            "error"
+        );
+
+        emailInput.focus();
+
+        return;
+    }
+
+    if (!isValidEmail(email)) {
+        showAuthMessage(
+            "Please enter a valid email address.",
+            "error"
+        );
+
+        emailInput.focus();
+
+        return;
+    }
+
+    if (!supabaseClient) {
+        showAuthMessage(
+            "Supabase connection failed. Please refresh the page.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    setFormLoading(
+        form,
+        true,
+        "Sending link..."
+    );
+
+
+    try {
+
+        const {
+            error
+        } = await supabaseClient.auth
+            .resetPasswordForEmail(
+                email,
+                {
+                    redirectTo:
+                        getPasswordResetRedirectUrl()
+                }
+            );
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        showAuthMessage(
+            "Reset link sent. Please check your email inbox (and spam folder).",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Forgot password error:",
+            error
+        );
+
+        showAuthMessage(
+            getFriendlyAuthError(error),
+            "error"
+        );
+
+    } finally {
+
+        setFormLoading(
+            form,
+            false,
+            "Sending link..."
+        );
+    }
+}
+
+
+/* =========================
+   NEW PASSWORD — SAVE
+========================= */
+
+async function handleNewPassword(event) {
+    event.preventDefault();
+
+    clearAuthMessage();
+
+    const form = event.currentTarget;
+
+    const passwordInput =
+        document.getElementById("newPassword");
+
+    const confirmInput =
+        document.getElementById(
+            "newPasswordConfirm"
+        );
+
+    if (!passwordInput || !confirmInput) {
+        return;
+    }
+
+    const password = passwordInput.value;
+
+    const confirmPassword = confirmInput.value;
+
+
+    /* Validation */
+
+    if (password.length < 6) {
+        showAuthMessage(
+            "Password must contain at least 6 characters.",
+            "error"
+        );
+
+        passwordInput.focus();
+
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showAuthMessage(
+            "Passwords do not match.",
+            "error"
+        );
+
+        confirmInput.focus();
+
+        return;
+    }
+
+    if (!supabaseClient) {
+        showAuthMessage(
+            "Supabase connection failed. Please refresh the page.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    setFormLoading(
+        form,
+        true,
+        "Updating..."
+    );
+
+
+    try {
+
+        const {
+            error
+        } = await supabaseClient.auth
+            .updateUser({
+                password: password
+            });
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        showAuthMessage(
+            "Password updated successfully. Opening your workspace...",
+            "success"
+        );
+
+        form.reset();
+
+        setTimeout(function () {
+            window.location.href =
+                "workspace.html";
+        }, 900);
+
+    } catch (error) {
+
+        console.error(
+            "New password error:",
+            error
+        );
+
+        showAuthMessage(
+            getFriendlyAuthError(error),
+            "error"
+        );
+
+    } finally {
+
+        setFormLoading(
+            form,
+            false,
+            "Updating..."
+        );
+    }
+}
+
+
+/* =========================
    FRIENDLY SUPABASE ERRORS
 ========================= */
 
@@ -1612,6 +2065,36 @@ function getFriendlyAuthError(error) {
     ) {
         return (
             "Please choose a stronger password."
+        );
+    }
+
+
+    if (
+        message.includes(
+            "user not found"
+        )
+    ) {
+        return (
+            "No account was found with this email address."
+        );
+    }
+
+
+    if (
+        message.includes(
+            "expired"
+        ) ||
+        (
+            message.includes(
+                "invalid"
+            ) &&
+            message.includes(
+                "token"
+            )
+        )
+    ) {
+        return (
+            "This reset link is invalid or has expired. Please request a new one."
         );
     }
 
@@ -1860,9 +2343,111 @@ if (supabaseClient) {
     supabaseClient.auth.onAuthStateChange(
         function (event, session) {
             updateHomeAccountUI(session);
+
+            /* User clicked a password reset link */
+
+            if (event === "PASSWORD_RECOVERY") {
+                openPasswordRecovery();
+            }
         }
     );
 }
+
+
+/* =========================
+   PASSWORD RESET LINK HANDLING
+========================= */
+
+function openPasswordRecovery() {
+    const modal =
+        document.getElementById("authModal");
+
+    if (modal) {
+        modal.classList.add("active");
+
+        modal.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+
+        document.body.classList.add(
+            "auth-modal-open"
+        );
+    }
+
+    showNewPasswordForm();
+
+    /* Remove the recovery tokens from the address bar */
+
+    if (window.history && window.history.replaceState) {
+        window.history.replaceState(
+            null,
+            "",
+            window.location.pathname
+        );
+    }
+}
+
+
+(function handlePasswordResetUrl() {
+
+    const hash = window.location.hash || "";
+
+    const search = window.location.search || "";
+
+    const urlText = hash + "&" + search;
+
+
+    /* Expired or invalid reset link */
+
+    if (
+        urlText.includes("error_code=") ||
+        urlText.includes("error=access_denied")
+    ) {
+        openLogin();
+
+        showAuthMessage(
+            "This reset link is invalid or has expired. Please request a new one.",
+            "error"
+        );
+
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(
+                null,
+                "",
+                window.location.pathname
+            );
+        }
+
+        return;
+    }
+
+
+    /* Recovery link opened: open the new password form */
+
+    if (
+        urlText.includes("type=recovery") ||
+        urlText.includes("type%3Drecovery")
+    ) {
+        setTimeout(function () {
+            const modal =
+                document.getElementById(
+                    "authModal"
+                );
+
+            if (
+                modal &&
+                !modal.classList.contains(
+                    "active"
+                )
+            ) {
+                openPasswordRecovery();
+            }
+
+        }, 600);
+    }
+
+})();
 
 
 /* Run check when welcome page loads */
@@ -2097,6 +2682,14 @@ if (
     setupPasswordToggle(
         "signupPassword",
         "signupPasswordToggle"
+    );
+
+
+    /* NEW PASSWORD */
+
+    setupPasswordToggle(
+        "newPassword",
+        "newPasswordToggle"
     );
 
 })();

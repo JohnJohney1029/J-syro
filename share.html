@@ -10,6 +10,18 @@
 
     <title>Shared Project | J-SYRO</title>
 
+    <link
+        rel="icon"
+        type="image/png"
+        href="./js-logo.png"
+    >
+
+    <link
+        rel="shortcut icon"
+        type="image/png"
+        href="./js-logo.png"
+    >
+
     <style>
         * {
             box-sizing: border-box;
@@ -50,12 +62,23 @@
         }
 
         .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             font-weight: 900;
             font-size: 17px;
         }
 
-        .logo span {
-            color: #7568ff;
+        .logo img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            border-radius: 5px;
+        }
+
+        .logo .logo-text {
+            color: #ffffff;
+            white-space: nowrap;
         }
 
         .project-details {
@@ -211,7 +234,8 @@
     <div class="brand-area">
 
         <div class="logo">
-            J<span>-SYRO</span>
+            <img src="./js-logo.png" alt="J-SYRO eagle logo">
+            <span class="logo-text">J-SYRO</span>
         </div>
 
         <div class="project-details">

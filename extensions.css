@@ -1961,3 +1961,26 @@ a {
     .section-hint { display: none; }
     .pro-extensions-section .featured-grid, .free-extensions-section .extensions-grid { grid-template-columns: 1fr; }
 }
+
+/* BRAND MARK — EAGLE ICON + "J-SYRO" TEXT */
+.extensions-brand-icon {
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+}
+
+.extensions-brand-icon img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 9px;
+    object-fit: contain;
+}
+
+.extensions-brand strong {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}

@@ -8667,3 +8667,58 @@ border:
     }
 
 }
+
+/* =========================================
+   BRAND MARK — EAGLE ICON + "J-SYRO" TEXT
+========================================= */
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: auto;
+    height: 30px;
+    overflow: visible;
+    border-radius: 0;
+}
+
+.brand-logo img {
+    position: static;
+    width: auto;
+    height: 100%;
+    max-width: none;
+    border-radius: 5px;
+    object-fit: contain;
+    transform: none;
+}
+
+.brand-text {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+@media (min-width: 1101px) {
+    .brand-logo {
+        width: auto;
+        height: 34px;
+    }
+
+    .brand-text {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 320px) {
+    .brand-logo {
+        width: auto;
+        height: 28px;
+        gap: 6px;
+    }
+
+    .brand-text {
+        font-size: 14px;
+    }
+}
