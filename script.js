@@ -1011,6 +1011,83 @@ function showSignupForm() {
 
 
 /* =========================
+   FORGOT PASSWORD COOLDOWN
+   (Supabase allows one email per 60 seconds)
+========================= */
+
+let forgotCooldownTimer = null;
+let forgotCooldownUntil = 0;
+
+function startForgotCooldown(seconds) {
+    const form =
+        document.getElementById("forgotForm");
+
+    if (!form) {
+        return;
+    }
+
+    const button =
+        form.querySelector(
+            'button[type="submit"]'
+        );
+
+    if (!button) {
+        return;
+    }
+
+    const waitSeconds =
+        Math.max(1, parseInt(seconds, 10) || 60);
+
+    forgotCooldownUntil =
+        Date.now() + (waitSeconds * 1000);
+
+    if (forgotCooldownTimer) {
+        clearInterval(forgotCooldownTimer);
+    }
+
+    function tick() {
+        const left = Math.ceil(
+            (forgotCooldownUntil - Date.now()) / 1000
+        );
+
+        if (left <= 0) {
+            clearInterval(forgotCooldownTimer);
+            forgotCooldownTimer = null;
+            forgotCooldownUntil = 0;
+
+            button.disabled = false;
+            button.style.cursor = "";
+            button.style.opacity = "";
+            button.textContent = "Send reset link";
+            return;
+        }
+
+        button.disabled = true;
+        button.style.cursor = "not-allowed";
+        button.style.opacity = "0.75";
+        button.textContent =
+            "Try again in " + left + "s";
+    }
+
+    tick();
+
+    forgotCooldownTimer =
+        setInterval(tick, 500);
+}
+
+
+function applyForgotCooldown() {
+    const left = Math.ceil(
+        (forgotCooldownUntil - Date.now()) / 1000
+    );
+
+    if (left > 0) {
+        startForgotCooldown(left);
+    }
+}
+
+
+/* =========================
    FORGOT PASSWORD FORM
 ========================= */
 
@@ -1102,6 +1179,8 @@ function showForgotPasswordForm(prefillEmail) {
     }
 
     clearAuthMessage();
+
+    applyForgotCooldown();
 }
 
 
@@ -1845,6 +1924,8 @@ async function handleForgotPassword(event) {
     );
 
 
+    let cooldownSeconds = 0;
+
     try {
 
         const {
@@ -1869,12 +1950,34 @@ async function handleForgotPassword(event) {
             "success"
         );
 
+        cooldownSeconds = 60;
+
     } catch (error) {
 
         console.error(
             "Forgot password error:",
             error
         );
+
+        const rawMessage =
+            error && error.message
+                ? error.message
+                : "";
+
+        const waitMatch =
+            /after (\d+) seconds/i.exec(
+                rawMessage
+            );
+
+        if (
+            rawMessage.toLowerCase().includes(
+                "only request this after"
+            ) &&
+            waitMatch
+        ) {
+            cooldownSeconds =
+                parseInt(waitMatch[1], 10) || 0;
+        }
 
         showAuthMessage(
             getFriendlyAuthError(error),
@@ -1888,6 +1991,12 @@ async function handleForgotPassword(event) {
             false,
             "Sending link..."
         );
+
+        if (cooldownSeconds > 0) {
+            startForgotCooldown(
+                cooldownSeconds
+            );
+        }
     }
 }
 
@@ -2101,6 +2210,35 @@ function getFriendlyAuthError(error) {
 
     if (
         message.includes(
+            "only request this after"
+        )
+    ) {
+        const waitMatch =
+            /after (\d+) seconds/i.exec(
+                message
+            );
+
+        return waitMatch
+            ? "Please wait " +
+                  waitMatch[1] +
+                  " seconds, then try again."
+            : "Please wait a few seconds, then try again.";
+    }
+
+
+    if (
+        message.includes(
+            "email rate limit"
+        )
+    ) {
+        return (
+            "Too many reset emails were requested. Please wait about an hour and try again."
+        );
+    }
+
+
+    if (
+        message.includes(
             "rate limit"
         ) ||
         message.includes(
@@ -2109,6 +2247,23 @@ function getFriendlyAuthError(error) {
     ) {
         return (
             "Too many attempts. Please wait a few minutes and try again."
+        );
+    }
+
+
+    if (
+        message.includes(
+            "error sending"
+        ) ||
+        message.includes(
+            "not authorized"
+        ) ||
+        message.includes(
+            "smtp"
+        )
+    ) {
+        return (
+            "Could not send the reset email right now. Please try again later."
         );
     }
 
