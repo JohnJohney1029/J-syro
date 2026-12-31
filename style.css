@@ -2359,18 +2359,18 @@ body.auth-modal-open {
 }
 
 /* =========================================
-   J-SYRO PRICING — 6 CARDS ONE ROW
+   J-SYRO PRICING — 2 ROWS OF 3 CARDS
 ========================================= */
 
 .plans-grid {
-    width: min(100%, 1500px) !important;
+    width: min(100%, 1240px) !important;
     margin: 0 auto !important;
 
     display: grid !important;
     grid-template-columns:
-        repeat(6, minmax(0, 1fr)) !important;
+        repeat(3, minmax(0, 1fr)) !important;
 
-    gap: 16px !important;
+    gap: 22px !important;
     align-items: stretch !important;
 }
 
