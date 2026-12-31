@@ -3362,16 +3362,15 @@ footer .brand-logo img,
     background: #010103;
 }
 
-/* Full eagle art stays visible on every screen. Image edges are near black,
-   so they blend into the dark hero background without hard bars. */
+/* Eagle image fills the whole hero on every screen. */
 .hero-image {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     max-width: none;
-    object-fit: contain;
-    object-position: center center;
+    object-fit: cover;
+    object-position: center 50%;
     transform: none;
     -webkit-mask-image: none;
     mask-image: none;
@@ -3396,8 +3395,8 @@ footer .brand-logo img,
 
 @media (max-width: 800px) {
     .hero-image {
-        object-fit: contain;
-        object-position: center 38%;
+        object-fit: cover;
+        object-position: center 45%;
     }
 
     .hero-shade {
