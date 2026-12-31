@@ -1,0 +1,4 @@
+# Local secrets - do not commit
+github.txt
+supabase token.txt
+gemini-key*

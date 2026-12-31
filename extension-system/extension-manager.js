@@ -81,10 +81,19 @@
         return isInstalled(id) && state.installed[id].enabled !== false;
     }
 
+    function hasPlanUnlock() {
+        const access = window.jSyroAccess || {};
+        return access.isAdmin === true ||
+            access.hasPro === true ||
+            access.hasWorkApps === true ||
+            access.hasBusiness === true ||
+            access.hasAllAccess === true;
+    }
+
     function isExtensionUnlocked(id) {
         const extension = get(id);
         if (!extension) return false;
-        return Number(extension.price) <= 0 || !!state.unlocked[id];
+        return Number(extension.price) <= 0 || !!state.unlocked[id] || hasPlanUnlock();
     }
 
     function markUnlocked(id) {
