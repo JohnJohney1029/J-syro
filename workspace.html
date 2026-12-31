@@ -47,7 +47,7 @@
 
     <link
         rel="stylesheet"
-        href="workspace.css?v=4"
+        href="workspace.css?v=5"
     >
 
     <style>
@@ -403,6 +403,18 @@
 </div>
 
 </div>
+
+            <!-- Toolbar slider (visible when toolbar buttons overflow) -->
+            <div
+                class="titlebar-slider"
+                id="titlebarSlider"
+                aria-hidden="true"
+            >
+                <div
+                    class="titlebar-slider-thumb"
+                    id="titlebarSliderThumb"
+                ></div>
+            </div>
 
         </header>
 
@@ -2587,7 +2599,113 @@
             window.location.href = "extensions.html";
         });
     })();
-</script>  
+</script>
+
+<script>
+/* =========================================================
+   J-SYRO Toolbar Slider
+   Shows a slider below the toolbar buttons when they overflow.
+   ========================================================= */
+(function () {
+    "use strict";
+
+    const actions = document.querySelector(".titlebar-actions");
+    const slider = document.getElementById("titlebarSlider");
+    const thumb = document.getElementById("titlebarSliderThumb");
+
+    if (!actions || !slider || !thumb) return;
+
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+
+    function maxScroll() {
+        return Math.max(0, actions.scrollWidth - actions.clientWidth);
+    }
+
+    function update() {
+        const max = maxScroll();
+
+        if (max <= 2) {
+            slider.classList.remove("visible");
+            return;
+        }
+
+        slider.classList.add("visible");
+
+        const track = slider.clientWidth;
+        const thumbW = Math.max(
+            36,
+            Math.round(track * actions.clientWidth / actions.scrollWidth)
+        );
+        const left = Math.round(
+            (track - thumbW) * (actions.scrollLeft / max)
+        );
+
+        thumb.style.width = thumbW + "px";
+        thumb.style.left = left + "px";
+    }
+
+    actions.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+
+    if (window.ResizeObserver) {
+        new ResizeObserver(update).observe(actions);
+    }
+
+    /* Drag the thumb */
+    thumb.addEventListener("pointerdown", function (e) {
+        dragging = true;
+        dragStartX = e.clientX;
+        dragStartScroll = actions.scrollLeft;
+        thumb.setPointerCapture(e.pointerId);
+        e.preventDefault();
+    });
+
+    thumb.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+
+        const track = slider.clientWidth;
+        const thumbW = thumb.offsetWidth;
+        const max = maxScroll();
+        const usable = Math.max(1, track - thumbW);
+
+        actions.scrollLeft =
+            dragStartScroll +
+            (e.clientX - dragStartX) * (max / usable);
+    });
+
+    function stopDrag() {
+        dragging = false;
+    }
+
+    thumb.addEventListener("pointerup", stopDrag);
+    thumb.addEventListener("pointercancel", stopDrag);
+
+    /* Click on the track jumps */
+    slider.addEventListener("pointerdown", function (e) {
+        if (e.target === thumb) return;
+
+        const rect = slider.getBoundingClientRect();
+        const ratio = (e.clientX - rect.left) / rect.width;
+
+        actions.scrollLeft = ratio * maxScroll();
+    });
+
+    /* Mouse wheel scrolls the toolbar sideways */
+    actions.addEventListener("wheel", function (e) {
+        if (maxScroll() <= 0) return;
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+
+        actions.scrollLeft += e.deltaY;
+        e.preventDefault();
+    }, { passive: false });
+
+    update();
+    setTimeout(update, 300);
+    setTimeout(update, 1200);
+})();
+</script>
 
 </body>
 </html>

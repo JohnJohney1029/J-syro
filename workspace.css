@@ -8741,3 +8741,108 @@ border:
         font-size: 14px;
     }
 }
+
+
+/* =========================================================
+   TOOLBAR SLIDER
+   A visible slider below the toolbar buttons.
+   It appears only when the buttons overflow sideways.
+========================================================= */
+
+.titlebar-slider {
+    position: absolute !important;
+
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 1px !important;
+
+    height: 6px !important;
+
+    z-index: 60 !important;
+
+    display: none;
+    align-items: center;
+
+    border-radius: 999px;
+
+    background: rgba(255, 255, 255, 0.09);
+
+    cursor: pointer;
+    touch-action: none;
+}
+
+.titlebar-slider.visible {
+    display: flex;
+}
+
+.titlebar-slider-thumb {
+    position: absolute;
+
+    top: 1px;
+    left: 0;
+
+    width: 36px;
+    height: 4px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #7c6cff,
+            #b1a4ff
+        );
+
+    box-shadow:
+        0 0 8px
+        rgba(124, 108, 255, 0.6);
+
+    cursor: grab;
+}
+
+.titlebar-slider-thumb:active {
+    cursor: grabbing;
+}
+
+
+@media (max-width: 480px) {
+
+    .titlebar-slider {
+        left: 6px !important;
+        right: 6px !important;
+    }
+}
+
+
+/* Desktop: groups never shrink, so the toolbar scrolls as a slider */
+
+@media (min-width: 901px) {
+
+    .titlebar-actions,
+    .titlebar-right .titlebar-actions {
+        grid-template-columns:
+            max-content
+            max-content
+            max-content !important;
+
+        justify-content: start !important;
+    }
+
+    .titlebar-actions > .toolbar-group {
+        width: max-content !important;
+        min-width: max-content !important;
+        flex-shrink: 0 !important;
+    }
+
+    .titlebar-actions .toolbar-group-buttons {
+        width: max-content !important;
+        min-width: max-content !important;
+    }
+
+    .titlebar-actions .toolbar-button,
+    .titlebar-actions .run-button {
+        width: auto !important;
+        min-width: max-content !important;
+        flex: 0 0 auto !important;
+    }
+}
