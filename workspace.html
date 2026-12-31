@@ -47,7 +47,7 @@
 
     <link
         rel="stylesheet"
-        href="workspace.css"
+        href="workspace.css?v=4"
     >
 
     <style>
@@ -502,13 +502,50 @@
 
                         <div class="project-actions">
 
-                            <button
-                                id="addFileBtn"
-                                type="button"
-                                title="New file"
-                            >
-                                ＋
-                            </button>
+                            <div class="project-add-wrap">
+
+                                <button
+                                    id="addFileBtn"
+                                    type="button"
+                                    title="Add file"
+                                    aria-haspopup="menu"
+                                    aria-expanded="false"
+                                >
+                                    ＋
+                                </button>
+
+                                <div
+                                    class="project-add-menu"
+                                    id="projectAddMenu"
+                                    role="menu"
+                                    hidden
+                                >
+                                    <button
+                                        id="menuNewFile"
+                                        type="button"
+                                        role="menuitem"
+                                    >
+                                        New File
+                                    </button>
+
+                                    <button
+                                        id="menuUploadFile"
+                                        type="button"
+                                        role="menuitem"
+                                    >
+                                        Upload File
+                                    </button>
+                                </div>
+
+                                <input
+                                    id="projectUploadInput"
+                                    type="file"
+                                    multiple
+                                    hidden
+                                    accept=".html,.htm,.css,.js,.mjs,.json,.txt,.md,.svg,.xml,.yml,.yaml,.ts,.jsx,.tsx,.php,.py"
+                                >
+
+                            </div>
 
 
                             <button
@@ -2411,8 +2448,9 @@
         </script>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="workspace.js"></script>
+<script src="workspace.js?v=7"></script>
 <script src="extensions/workspace-extension-host.js"></script>
+<script src="ai/workspace-ai.js?v=4"></script>
     <!-- =========================
      SHARE PROJECT MODAL
 ========================= -->

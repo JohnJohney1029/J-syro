@@ -40,7 +40,7 @@
 
     <link
         rel="stylesheet"
-        href="style.css"
+        href="style.css?v=2"
     >
 </head>
 <body>
@@ -359,6 +359,36 @@
             </div>
         </article>
 
+
+        <!-- AI -->
+        <article class="feature-card">
+            <span class="feature-number">06</span>
+
+            <div class="feature-icon">
+                ✦
+            </div>
+
+            <h3>
+                J-SYRO AI assistant
+            </h3>
+
+            <p>
+                Ask J-SYRO AI to write, fix and explain code.
+                It edits your workspace files directly.
+            </p>
+
+            <div class="feature-access-label">
+                AI ASSISTANT
+            </div>
+
+            <div class="feature-extension-list">
+                <span>AI writes code into files</span>
+                <span>No code blocks in chat</span>
+                <span>Free: 20 messages / day</span>
+                <span>J-SYRO AI plan: 200 messages / day</span>
+            </div>
+        </article>
+
     </div>
 </section>
 
@@ -529,6 +559,54 @@
                 onclick="startProject()"
             >
                 Start Free →
+            </button>
+
+        </article>
+
+
+        <!-- AI -->
+        <article class="plan-card ai-plan">
+
+            <span class="plan-label">
+                AI ASSISTANT
+            </span>
+
+            <h3>J-SYRO AI</h3>
+
+            <div class="plan-price">
+                <strong>$4.99</strong>
+                <span>/ month</span>
+            </div>
+
+            <p class="plan-description">
+                Unlock the J-SYRO AI coding assistant
+                with a higher daily message limit.
+            </p>
+
+            <ul class="plan-features">
+                <li>✓ J-SYRO AI coding assistant</li>
+                <li>✓ 200 AI messages per day</li>
+                <li>✓ AI writes code into your files</li>
+                <li>✓ Clean chat — no code in chat</li>
+                <li>✓ AI changes stay saved after refresh</li>
+                <li>✓ Core FREE workspace included</li>
+            </ul>
+
+            <div class="plan-extension-section">
+                <strong>✓ AI FEATURES</strong>
+
+                <ul>
+                    <li>✓ Write, fix and explain code</li>
+                    <li>✓ Direct workspace file edits</li>
+                    <li>✓ English and Roman Urdu replies</li>
+                </ul>
+            </div>
+
+            <button
+                class="plan-button ai-button"
+                onclick="chooseAI()"
+            >
+                Get J-SYRO AI →
             </button>
 
         </article>
@@ -1293,7 +1371,7 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
+<script src="script.js?v=6"></script>
 
 <!-- =========================================
      J-SYRO SUBSCRIPTION PAYMENT MODAL
@@ -1352,6 +1430,29 @@
         <!-- PLAN OPTIONS -->
 
         <div class="payment-plan-list">
+
+
+            <!-- AI -->
+
+            <label class="payment-plan-option">
+
+                <input
+                    type="radio"
+                    name="paymentPlan"
+                    value="ai"
+                >
+
+                <span class="payment-radio"></span>
+
+                <span class="payment-plan-name">
+                    J-SYRO AI
+                </span>
+
+                <strong>
+                    $4.99
+                </strong>
+
+            </label>
 
 
             <!-- PRO -->

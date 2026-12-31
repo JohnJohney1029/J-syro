@@ -2482,8 +2482,50 @@ body.auth-modal-open {
     }
 }
 
+/* AI CARD ACCENT */
+
+.ai-plan {
+    border-color:
+        rgba(56, 189, 248, 0.5) !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(56, 189, 248, 0.14),
+            rgba(255, 255, 255, 0.025)
+        ) !important;
+
+    box-shadow:
+        0 20px 60px
+        rgba(14, 165, 233, 0.14) !important;
+}
+
+.ai-button {
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #0284c7,
+            #38bdf8
+        );
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.16);
+}
+
+.ai-button:hover {
+    background:
+        linear-gradient(
+            135deg,
+            #0ea5e9,
+            #7dd3fc
+        );
+}
+
 /* =========================================
-   J-SYRO PRICING — 5 CARDS ONE ROW
+   J-SYRO PRICING — 6 CARDS ONE ROW
 ========================================= */
 
 .plans-grid {
@@ -2492,7 +2534,7 @@ body.auth-modal-open {
 
     display: grid !important;
     grid-template-columns:
-        repeat(5, minmax(0, 1fr)) !important;
+        repeat(6, minmax(0, 1fr)) !important;
 
     gap: 16px !important;
     align-items: stretch !important;
@@ -2570,6 +2612,14 @@ body.auth-modal-open {
 
 
 /* TABLET */
+
+@media (max-width: 1400px) {
+
+    .plans-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr)) !important;
+    }
+}
 
 @media (max-width: 1100px) {
 

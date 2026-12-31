@@ -260,14 +260,14 @@ async function editAdminUserAccess(userId){
     if(!user)return;
 
     const newPlan=window.prompt(
-        "Enter plan: free, pro, workapps, business or all_access",
+        "Enter plan: free, ai, pro, workapps, business or all_access",
         user.plan||"free"
     );
     if(newPlan===null)return;
 
     const cleanPlan=newPlan.trim().toLowerCase();
 
-    if(!["free","pro","business","workapps","all_access"].includes(cleanPlan)){
+    if(!["free","ai","pro","business","workapps","all_access"].includes(cleanPlan)){
         showAdminToast("Invalid plan");
         return;
     }

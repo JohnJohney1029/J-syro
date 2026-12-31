@@ -697,6 +697,43 @@ function saveProject(showMessage = true) {
   $("#saveState").textContent = "All changes saved";
   if (showMessage) showToast("Project saved locally");
 }
+async function saveProjectToCloudSilently() {
+    try {
+        if (typeof workspaceSupabase === "undefined" || !workspaceSupabase) return false;
+        const { data: sessionData } = await workspaceSupabase.auth.getSession();
+        const user = sessionData?.session?.user;
+        if (!user) return false;
+
+        if (state.activeFile) {
+            state.files[state.activeFile] = editor.value;
+        }
+
+        const projectName = document.getElementById("projectNameText")?.textContent.trim() || "untitled-project";
+        const { error } = await workspaceSupabase
+            .from("projects")
+            .upsert(
+                {
+                    user_id: user.id,
+                    project_key: currentProjectKey,
+                    name: projectName,
+                    files: state.files,
+                    folders: state.folders,
+                    updated_at: new Date().toISOString()
+                },
+                { onConflict: "user_id,project_key" }
+            );
+        if (error) throw error;
+        state.dirty.clear();
+        renderTabs();
+        const saveState = document.getElementById("saveState");
+        if (saveState) saveState.textContent = "All changes saved";
+        return true;
+    } catch (error) {
+        console.error("Silent cloud save error:", error);
+        return false;
+    }
+}
+
 /* =========================
    LOAD PROJECT FROM CLOUD
 ========================= */
@@ -2819,7 +2856,107 @@ $("#downloadBtn").addEventListener(
   "click",
   downloadProjectZip
 );
-$("#addFileBtn").addEventListener("click", () => beginInlineCreate("file"));
+const projectAddMenu = $("#projectAddMenu");
+const projectUploadInput = $("#projectUploadInput");
+
+function closeProjectAddMenu() {
+  if (projectAddMenu) projectAddMenu.hidden = true;
+  const addBtn = $("#addFileBtn");
+  if (addBtn) {
+    addBtn.setAttribute("aria-expanded", "false");
+    addBtn.closest(".project-actions")?.classList.remove("menu-open");
+  }
+}
+
+async function uploadProjectFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  const parent = state.selectedFolder || "";
+  const added = [];
+
+  for (const file of files) {
+    const rawName = String(file.name || "").trim();
+    const name = rawName.replace(/[\\/:*?"<>|]/g, "-");
+    if (!name) continue;
+
+    if (file.size > 2 * 1024 * 1024) {
+      showToast(`${rawName} is too big. Max size is 2 MB`);
+      continue;
+    }
+
+    let path = parent ? `${parent}/${name}` : name;
+    const taken = p => Object.prototype.hasOwnProperty.call(state.files, p) || state.folders.includes(p);
+
+    if (taken(path)) {
+      const dot = name.lastIndexOf(".");
+      const stem = dot > 0 ? name.slice(0, dot) : name;
+      const ext = dot > 0 ? name.slice(dot) : "";
+      let number = 1;
+      do {
+        path = parent ? `${parent}/${stem}-${number}${ext}` : `${stem}-${number}${ext}`;
+        number++;
+      } while (taken(path));
+    }
+
+    try {
+      state.files[path] = await file.text();
+      added.push(path);
+    } catch (error) {
+      showToast(`Could not read ${rawName}`);
+    }
+  }
+
+  if (!added.length) return;
+
+  if (parent) state.expandedFolders.add(parent);
+  added.forEach(file => {
+    if (!state.openFiles.includes(file)) state.openFiles.push(file);
+  });
+
+  persistFiles();
+  openFile(added[0]);
+  showToast(`${added.length} file${added.length === 1 ? "" : "s"} uploaded`);
+
+  if (typeof saveProjectToCloudSilently === "function") {
+    await saveProjectToCloudSilently();
+  }
+}
+
+$("#addFileBtn").addEventListener("click", event => {
+  event.stopPropagation();
+
+  if (!projectAddMenu) {
+    beginInlineCreate("file");
+    return;
+  }
+
+  const willOpen = projectAddMenu.hidden;
+  projectAddMenu.hidden = !willOpen;
+  event.currentTarget.setAttribute("aria-expanded", String(willOpen));
+  event.currentTarget.closest(".project-actions")?.classList.toggle("menu-open", willOpen);
+});
+
+$("#menuNewFile")?.addEventListener("click", event => {
+  event.stopPropagation();
+  closeProjectAddMenu();
+  beginInlineCreate("file");
+});
+
+$("#menuUploadFile")?.addEventListener("click", event => {
+  event.stopPropagation();
+  closeProjectAddMenu();
+  projectUploadInput?.click();
+});
+
+projectUploadInput?.addEventListener("change", async () => {
+  await uploadProjectFiles(projectUploadInput.files);
+  projectUploadInput.value = "";
+});
+
+document.addEventListener("click", event => {
+  if (!event.target.closest(".project-add-wrap")) closeProjectAddMenu();
+});
 $("#addFolderBtn").addEventListener("click", () => beginInlineCreate("folder"));
 $("#renameItem").addEventListener("click", () => {
   if (!state.contextTarget) return;
@@ -3779,7 +3916,8 @@ async function initializeUserPlan() {
         hasPro: false,
         hasWorkApps: false,
         hasBusiness: false,
-        hasAllAccess: false
+        hasAllAccess: false,
+        hasAI: false
     };
 
     if (!planBadge) {
@@ -3927,6 +4065,13 @@ async function initializeUserPlan() {
                 plan === "all_access"
             );
 
+        const hasAI =
+            isAdmin ||
+            (
+                isActive &&
+                plan === "ai"
+            );
+
         window.jSyroAccess = {
             plan,
             role,
@@ -3937,13 +4082,15 @@ async function initializeUserPlan() {
             hasPro,
             hasWorkApps,
             hasBusiness,
-            hasAllAccess
+            hasAllAccess,
+            hasAI
         };
 
         planBadge.classList.remove(
             "plan-pro",
             "plan-business",
-            "plan-admin"
+            "plan-admin",
+            "plan-ai"
         );
 
         if (isAdmin) {
@@ -3983,6 +4130,15 @@ async function initializeUserPlan() {
                 "plan-pro"
             );
 
+        } else if (hasAI) {
+
+            planBadge.textContent =
+                "AI";
+
+            planBadge.classList.add(
+                "plan-ai"
+            );
+
         } else {
 
             planBadge.textContent =
@@ -4009,7 +4165,8 @@ async function initializeUserPlan() {
             hasPro: false,
             hasWorkApps: false,
             hasBusiness: false,
-            hasAllAccess: false
+            hasAllAccess: false,
+            hasAI: false
         };
 
         planBadge.textContent =
@@ -4048,24 +4205,29 @@ if (
 (function initializeWorkspacePaymentPopup() {
 
     const PAYMENT_PLANS = {
+        ai: {
+            name: "J-SYRO AI",
+            price: "$4.99"
+        },
+
         pro: {
             name: "PRO Templates",
-            price: "$5.99"
+            price: "$11.99"
         },
 
         workapps: {
             name: "Work Apps",
-            price: "$7.99"
+            price: "$16.99"
         },
 
         business: {
             name: "Business Templates",
-            price: "$9.99"
+            price: "$21.99"
         },
 
         allaccess: {
             name: "All Access",
-            price: "$17.99"
+            price: "$44.99"
         }
     };
 
@@ -4520,6 +4682,20 @@ if (
                         <input
                             type="radio"
                             name="workspacePaymentPlan"
+                            value="ai"
+                        >
+
+                        <span class="payment-plan-name">
+                            J-SYRO AI
+                        </span>
+
+                        <strong>$4.99</strong>
+                    </label>
+
+                    <label class="payment-plan-option">
+                        <input
+                            type="radio"
+                            name="workspacePaymentPlan"
                             value="pro"
                         >
 
@@ -4527,7 +4703,7 @@ if (
                             PRO Templates
                         </span>
 
-                        <strong>$5.99</strong>
+                        <strong>$11.99</strong>
                     </label>
 
                     <label class="payment-plan-option">
@@ -4541,7 +4717,7 @@ if (
                             Work Apps
                         </span>
 
-                        <strong>$7.99</strong>
+                        <strong>$16.99</strong>
                     </label>
 
                     <label class="payment-plan-option">
@@ -4555,7 +4731,7 @@ if (
                             Business Templates
                         </span>
 
-                        <strong>$9.99</strong>
+                        <strong>$21.99</strong>
                     </label>
 
                     <label class="payment-plan-option">
@@ -4569,7 +4745,7 @@ if (
                             All Access
                         </span>
 
-                        <strong>$17.99</strong>
+                        <strong>$44.99</strong>
                     </label>
 
                 </div>
@@ -4621,7 +4797,7 @@ if (
                     class="payment-continue"
                     id="workspacePaymentContinueBtn"
                 >
-                    Continue with PRO Templates — $5.99/month →
+                    Continue with PRO Templates — $11.99/month →
                 </button>
 
                 <div class="payment-footer">
@@ -4718,11 +4894,6 @@ if (
                             "pro"
                         );
 
-                    /*
-                     * The real checkout flow already exists
-                     * on index.html/script.js. Send the user
-                     * there with the selected plan queued.
-                     */
                     localStorage.setItem(
                         "jSyroCheckoutPlan",
                         selected

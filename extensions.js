@@ -69,7 +69,7 @@
             rating: 4.9,
             installs: 11800,
             version: "1.3.0",
-            price: 4.99,
+            price: 0,
             verified: true,
             featured: true,
             updated: "2026-08-14",
@@ -95,7 +95,7 @@
             rating: 4.8,
             installs: 9300,
             version: "2.0.0",
-            price: 4.99,
+            price: 0,
             verified: true,
             featured: true,
             updated: "2026-08-08",
@@ -195,7 +195,7 @@
             rating: 4.8,
             installs: 3500,
             version: "1.0.0",
-            price: 4.99,
+            price: 0,
             verified: true,
             featured: true,
             updated: "2026-08-13",
@@ -393,6 +393,9 @@
         const installed = !!manager && manager.isInstalled(extension.id);
         const showFeatured = options.featured === true;
         const showUpdate = options.update === true;
+        const priceLabel = isPaid(extension) && isUnlocked(extension.id)
+            ? "Free"
+            : (extension.price > 0 ? `$${extension.price.toFixed(2)}` : "Free");
 
         return `
             <article class="extension-card${showFeatured ? " featured" : ""}" data-extension-id="${extension.id}">
@@ -428,7 +431,7 @@
                         <span class="price-badge ${extension.price > 0 ? "paid" : "free"}">
                             ${extension.price > 0 ? "PRO" : "FREE"}
                         </span>
-                        <strong>${extension.price > 0 ? `$${extension.price.toFixed(2)}` : "Free"}</strong>
+                        <strong>${priceLabel}</strong>
                     </div>
 
                     ${buttonMarkup(extension, { update: showUpdate })}
@@ -590,7 +593,9 @@
         if (extension.price > 0) {
             modalPriceBadge.textContent = "PRO";
             modalPriceBadge.className = "price-badge paid";
-            modalPrice.textContent = `$${extension.price.toFixed(2)}`;
+            modalPrice.textContent = isUnlocked(extension.id)
+                ? "Free"
+                : `$${extension.price.toFixed(2)}`;
         } else {
             modalPriceBadge.textContent = "FREE";
             modalPriceBadge.className = "price-badge free";
@@ -942,6 +947,7 @@ function unlockExtension(id) {
         loadInstalled();
         bindEvents();
         renderAll();
+        window.addEventListener("jsyro:access-change", renderAll);
     }
 
     if (document.readyState === "loading") {

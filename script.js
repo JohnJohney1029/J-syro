@@ -96,24 +96,29 @@ async function startProject() {
 
 const jSyroPaidPlans = {
 
+    ai: {
+        name: "J-SYRO AI",
+        price: "$4.99"
+    },
+
     pro: {
         name: "PRO Templates",
-        price: "$5.99"
+        price: "$11.99"
     },
 
     workapps: {
         name: "Work Apps",
-        price: "$7.99"
+        price: "$16.99"
     },
 
     business: {
         name: "Business Templates",
-        price: "$9.99"
+        price: "$21.99"
     },
 
     allaccess: {
         name: "All Access",
-        price: "$17.99"
+        price: "$44.99"
     }
 
 };
@@ -488,6 +493,14 @@ function openPaidLibrary(
    PRICING CARD FUNCTIONS
 ========================================= */
 
+function chooseAI() {
+
+    openPaidLibrary(
+        "ai"
+    );
+}
+
+
 function choosePro() {
 
     openPaidLibrary(
@@ -697,12 +710,6 @@ function initializePaymentPlanOptions() {
                     return;
                 }
 
-
-                /*
-                    We will replace this
-                    in next step with the
-                    real checkout provider.
-                */
 
                 alert(
                     planData.name +

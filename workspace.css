@@ -36,6 +36,7 @@ button { color: inherit; }
 .save-state { margin-right: 8px; color: #636b7d; font-size: 11px; }
 .toolbar-button, .run-button { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 5px; border: 0; background: transparent; color: #bcbcbc; cursor: pointer; transition: .12s ease; }
 .toolbar-button:hover { color: #fff; background: #2a2d2e; }
+#adminDashboardBtn[hidden] { display: none !important; }
 .run-button { border: 1px solid #3e3e3e; background: #242424; color: #d7d7d7; font-weight: 500; box-shadow: none; }
 .run-button:hover { background: var(--accent-hover); transform: translateY(-1px); }
 .mobile-menu { display: none; }
@@ -164,6 +165,16 @@ body.light-theme .extensions-activity-button.active::before {
 .project-heading:hover .project-actions { opacity: 1; }
 .project-actions button { width: 24px; height: 24px; border: 0; background: none; color: #a8aebc; cursor: pointer; font-size: 16px; }
 .project-actions button:hover { color: #fff; }
+.project-actions.menu-open { opacity: 1; }
+.project-actions button[aria-expanded="true"] { color: #fff; }
+.project-add-wrap { position: relative; display: flex; }
+.project-add-menu { position: absolute; top: 100%; right: 0; z-index: 60; min-width: 138px; padding: 5px; display: grid; gap: 2px; background: #252526; border: 1px solid #3c3c3c; border-radius: 8px; box-shadow: 0 12px 28px rgba(0,0,0,.45); }
+.project-add-menu[hidden] { display: none; }
+.project-add-menu button { width: 100%; height: 30px; padding: 0 10px; display: flex; align-items: center; border: 0; border-radius: 5px; background: transparent; color: #d5d9e2; font-size: 12px; text-align: left; cursor: pointer; }
+.project-add-menu button:hover { background: #37373d; color: #fff; }
+body.light-theme .project-add-menu { background: #ffffff; border-color: #d7dbe4; box-shadow: 0 12px 28px rgba(0,0,0,.16); }
+body.light-theme .project-add-menu button { color: #2b2f3a; }
+body.light-theme .project-add-menu button:hover { background: #eef0f5; color: #11131a; }
 .project-actions .delete-file-button { display: grid; place-items: center; margin-left: 2px; color: #8b8b8b; border-radius: 4px; }
 .project-actions .delete-file-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .project-actions .delete-file-button:hover,
@@ -2125,6 +2136,14 @@ body.light-theme .statusbar {
     color: #ffe3a3;
     background: rgba(255, 181, 62, 0.15);
     border-color: #d9952d;
+}
+
+/* AI account */
+
+.user-plan-badge.plan-ai {
+    color: #bfe9ff;
+    background: rgba(56, 189, 248, 0.16);
+    border-color: #2ea8e0;
 }
 /* =========================
    TEMPLATES MODAL
