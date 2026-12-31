@@ -1776,6 +1776,15 @@ body.auth-modal-open {
         font-size: 12px !important;
     }
 
+    .site-header .signup-button {
+        padding: 0 13px !important;
+        white-space: nowrap !important;
+    }
+
+    .site-header .login-button {
+        white-space: nowrap !important;
+    }
+
 }
 /* =================================
    PROFESSIONAL HEADER NAVIGATION
@@ -3343,7 +3352,7 @@ footer .brand-logo img,
 }
 
 /* =========================================
-   HERO — TEXT LEFT, EAGLE IMAGE RIGHT
+   HERO — FULL IMAGE BEHIND THE TEXT
 ========================================= */
 
 .hero {
@@ -3355,49 +3364,44 @@ footer .brand-logo img,
 
 .hero-image {
     position: absolute;
-    top: 0;
-    right: 0;
-    left: auto;
-    width: 52%;
+    inset: 0;
+    width: 100%;
     height: 100%;
     max-width: none;
-    object-fit: contain;
-    object-position: right center;
-    transform: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 100%);
+    object-fit: cover;
+    object-position: center 50%;
+    transform: scale(1.1) translateX(5%);
+    -webkit-mask-image: none;
+    mask-image: none;
 }
 
 .hero-shade {
-    background: linear-gradient(90deg, rgba(4, 5, 10, .96) 0%, rgba(4, 5, 10, .9) 36%, rgba(4, 5, 10, .35) 58%, rgba(4, 5, 10, 0) 74%), linear-gradient(0deg, var(--bg) 0%, transparent 18%);
+    background: linear-gradient(90deg, rgba(4, 5, 10, .97) 0%, rgba(4, 5, 10, .93) 34%, rgba(4, 5, 10, .6) 54%, rgba(4, 5, 10, .18) 76%, rgba(4, 5, 10, .05) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 20%);
 }
 
 .hero-content {
     z-index: 2;
-    width: min(640px, 46%);
+    width: min(640px, 48%);
 }
 
 @media (max-width: 1100px) {
+    .hero-image {
+        transform: scale(1.06) translateX(3%);
+    }
+
     .hero-content {
-        width: min(560px, 52%);
+        width: min(560px, 56%);
     }
 }
 
 @media (max-width: 800px) {
     .hero-image {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 38%;
-        opacity: .5;
-        -webkit-mask-image: none;
-        mask-image: none;
+        object-position: center 50%;
+        transform: none;
     }
 
     .hero-shade {
-        background: linear-gradient(180deg, rgba(4, 5, 10, .55) 0%, rgba(4, 5, 10, .7) 45%, rgba(4, 5, 10, .97) 100%);
+        background: linear-gradient(180deg, rgba(4, 5, 10, .5) 0%, rgba(4, 5, 10, .62) 40%, rgba(4, 5, 10, .95) 100%);
     }
 
     .hero-content {
