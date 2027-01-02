@@ -49361,6 +49361,187 @@ function initializeTemplatesFeature() {
     }
 
 
+    function askProjectName(
+        defaultValue
+    ) {
+
+        return new Promise(
+            function (resolve) {
+
+                const modal =
+                    document.getElementById(
+                        "projectNameModal"
+                    );
+
+                const input =
+                    document.getElementById(
+                        "projectNameInput"
+                    );
+
+                const confirmBtn =
+                    document.getElementById(
+                        "projectNameConfirm"
+                    );
+
+                const cancelBtn =
+                    document.getElementById(
+                        "projectNameCancel"
+                    );
+
+                const closeBtn =
+                    document.getElementById(
+                        "projectNameClose"
+                    );
+
+                const errorText =
+                    document.getElementById(
+                        "projectNameError"
+                    );
+
+                if (
+                    !modal ||
+                    !input ||
+                    !confirmBtn ||
+                    !cancelBtn
+                ) {
+                    resolve(
+                        window.prompt(
+                            "Enter project name:",
+                            defaultValue
+                        )
+                    );
+                    return;
+                }
+
+                let settled =
+                    false;
+
+                function finish(value) {
+                    if (settled) {
+                        return;
+                    }
+
+                    settled = true;
+
+                    modal.classList.remove(
+                        "open"
+                    );
+
+                    modal.setAttribute(
+                        "aria-hidden",
+                        "true"
+                    );
+
+                    document.removeEventListener(
+                        "keydown",
+                        onKeyDown
+                    );
+
+                    resolve(value);
+                }
+
+                function submit() {
+                    const value =
+                        input.value.trim();
+
+                    if (!value) {
+                        if (errorText) {
+                            errorText.hidden =
+                                false;
+                        }
+
+                        input.focus();
+                        return;
+                    }
+
+                    finish(value);
+                }
+
+                function onKeyDown(event) {
+                    if (
+                        event.key ===
+                        "Escape"
+                    ) {
+                        finish(null);
+                    }
+
+                    if (
+                        event.key ===
+                        "Enter"
+                    ) {
+                        event.preventDefault();
+                        submit();
+                    }
+                }
+
+                confirmBtn.onclick =
+                    submit;
+
+                cancelBtn.onclick =
+                    function () {
+                        finish(null);
+                    };
+
+                if (closeBtn) {
+                    closeBtn.onclick =
+                        function () {
+                            finish(null);
+                        };
+                }
+
+                modal.onclick =
+                    function (event) {
+                        if (
+                            event.target ===
+                            modal
+                        ) {
+                            finish(null);
+                        }
+                    };
+
+                input.oninput =
+                    function () {
+                        if (errorText) {
+                            errorText.hidden =
+                                true;
+                        }
+                    };
+
+                input.value =
+                    defaultValue ||
+                    "";
+
+                if (errorText) {
+                    errorText.hidden =
+                        true;
+                }
+
+                modal.classList.add(
+                    "open"
+                );
+
+                modal.setAttribute(
+                    "aria-hidden",
+                    "false"
+                );
+
+                document.addEventListener(
+                    "keydown",
+                    onKeyDown
+                );
+
+                setTimeout(
+                    function () {
+                        input.focus();
+                        input.select();
+                    },
+                    30
+                );
+            }
+        );
+    }
+
+
     async function useTemplate(
         template
     ) {
@@ -49394,8 +49575,7 @@ function initializeTemplatesFeature() {
 
 
         const enteredName =
-            window.prompt(
-                "Enter project name:",
+            await askProjectName(
                 template.name
                     .toLowerCase()
                     .replace(

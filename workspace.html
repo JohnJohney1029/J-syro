@@ -47,7 +47,7 @@
 
     <link
         rel="stylesheet"
-        href="workspace.css?v=6"
+        href="workspace.css?v=7"
     >
 
     <style>
@@ -2486,7 +2486,7 @@
         </script>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="workspace.js?v=7"></script>
+<script src="workspace.js?v=8"></script>
 <script src="extensions/workspace-extension-host.js"></script>
 <script src="ai/workspace-ai.js?v=4"></script>
     <!-- =========================
@@ -2779,6 +2779,86 @@
     setTimeout(update, 1200);
 })();
 </script>
+
+<!-- =========================
+     PROJECT NAME MODAL
+========================= -->
+
+<div
+    class="project-name-overlay"
+    id="projectNameModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="projectNameModalTitle"
+    aria-hidden="true"
+>
+    <div class="project-name-card">
+
+        <div class="project-name-head">
+            <div>
+                <span class="project-name-eyebrow">
+                    NEW PROJECT
+                </span>
+
+                <h2 id="projectNameModalTitle">
+                    Enter project name
+                </h2>
+            </div>
+
+            <button
+                type="button"
+                class="project-name-close"
+                id="projectNameClose"
+                aria-label="Close project name dialog"
+            >
+                ×
+            </button>
+        </div>
+
+        <label
+            class="project-name-label"
+            for="projectNameInput"
+        >
+            Project name
+        </label>
+
+        <input
+            type="text"
+            id="projectNameInput"
+            maxlength="60"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="my-project"
+        >
+
+        <p
+            class="project-name-error"
+            id="projectNameError"
+            hidden
+        >
+            Enter a valid project name.
+        </p>
+
+        <div class="project-name-actions">
+            <button
+                type="button"
+                class="project-name-btn secondary"
+                id="projectNameCancel"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="project-name-btn primary"
+                id="projectNameConfirm"
+            >
+                OK
+            </button>
+        </div>
+
+    </div>
+</div>
 
 </body>
 </html>
