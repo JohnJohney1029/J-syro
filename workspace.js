@@ -49368,10 +49368,76 @@ function initializeTemplatesFeature() {
         return new Promise(
             function (resolve) {
 
-                const modal =
+                let modal =
                     document.getElementById(
                         "projectNameModal"
                     );
+
+                /*
+                 * If the HTML is an older cached version without the
+                 * dialog markup, build the centered dialog here so the
+                 * browser prompt never shows.
+                 */
+                if (!modal) {
+
+                    modal =
+                        document.createElement(
+                            "div"
+                        );
+
+                    modal.className =
+                        "project-name-overlay";
+
+                    modal.id =
+                        "projectNameModal";
+
+                    modal.setAttribute(
+                        "role",
+                        "dialog"
+                    );
+
+                    modal.setAttribute(
+                        "aria-modal",
+                        "true"
+                    );
+
+                    modal.innerHTML =
+                        '<div class="project-name-card" style="width:min(430px,calc(100vw - 32px));padding:22px 24px 24px;color:#f3f5f8;background:linear-gradient(180deg,#171c25,#10141b);border:1px solid #343d4a;border-radius:16px;box-shadow:0 35px 100px rgba(0,0,0,0.75);">' +
+                        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;"><div><span style="display:block;margin-bottom:6px;color:#8d82ff;font-size:9px;font-weight:900;letter-spacing:1.2px;">NEW PROJECT</span><h2 id="projectNameModalTitle" style="margin:0;color:#ffffff;font-size:22px;line-height:1.2;">Enter project name</h2></div><button type="button" id="projectNameClose" aria-label="Close project name dialog" style="width:34px;height:34px;display:grid;place-items:center;flex:0 0 auto;color:#b9c0ca;background:#202630;border:1px solid #38414e;border-radius:10px;font-size:22px;cursor:pointer;">×</button></div>' +
+                        '<label for="projectNameInput" style="display:block;margin-bottom:7px;color:#9aa1b1;font-size:11px;letter-spacing:0.6px;text-transform:uppercase;">Project name</label>' +
+                        '<input type="text" id="projectNameInput" maxlength="60" autocomplete="off" spellcheck="false" placeholder="my-project" style="width:100%;height:44px;padding:0 13px;color:#ffffff;background:#0d1118;border:1px solid #303846;border-radius:10px;outline:none;font-size:15px;box-sizing:border-box;">' +
+                        '<p id="projectNameError" hidden style="margin:8px 0 0;color:#ff6b6b;font-size:12px;">Enter a valid project name.</p>' +
+                        '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;"><button type="button" id="projectNameCancel" style="height:40px;padding:0 16px;color:#d7dce3;background:#1c222c;border:1px solid #38414e;border-radius:10px;font-size:14px;cursor:pointer;">Cancel</button><button type="button" id="projectNameConfirm" style="height:40px;padding:0 20px;color:#ffffff;background:#6c5ce7;border:1px solid #6c5ce7;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">OK</button></div>' +
+                        '</div>';
+
+                    modal.style.position =
+                        "fixed";
+
+                    modal.style.inset =
+                        "0";
+
+                    modal.style.zIndex =
+                        "10000000";
+
+                    modal.style.display =
+                        "none";
+
+                    modal.style.alignItems =
+                        "center";
+
+                    modal.style.justifyContent =
+                        "center";
+
+                    modal.style.padding =
+                        "20px";
+
+                    modal.style.background =
+                        "rgba(4, 7, 12, 0.8)";
+
+                    document.body.appendChild(
+                        modal
+                    );
+                }
 
                 const input =
                     document.getElementById(
@@ -49399,7 +49465,6 @@ function initializeTemplatesFeature() {
                     );
 
                 if (
-                    !modal ||
                     !input ||
                     !confirmBtn ||
                     !cancelBtn
@@ -49422,6 +49487,9 @@ function initializeTemplatesFeature() {
                     }
 
                     settled = true;
+
+                    modal.style.display =
+                        "none";
 
                     modal.classList.remove(
                         "open"
@@ -49515,6 +49583,9 @@ function initializeTemplatesFeature() {
                     errorText.hidden =
                         true;
                 }
+
+                modal.style.display =
+                    "flex";
 
                 modal.classList.add(
                     "open"
