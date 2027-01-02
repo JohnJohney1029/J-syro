@@ -49542,6 +49542,9 @@ function initializeTemplatesFeature() {
     }
 
 
+    window.askProjectName = askProjectName;
+
+
     async function useTemplate(
         template
     ) {
@@ -54392,8 +54395,7 @@ async function useBusinessTemplate(
 
 
     const enteredName =
-        window.prompt(
-            "Enter project name:",
+        await window.askProjectName(
             template.name
                 .toLowerCase()
                 .replace(
