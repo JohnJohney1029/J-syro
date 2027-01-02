@@ -49478,8 +49478,22 @@ function initializeTemplatesFeature() {
                     return;
                 }
 
+                /*
+                 * The dialog must not sit inside another hidden modal.
+                 * Move it to the page body so it can always show.
+                 */
+                if (
+                    modal.parentElement !==
+                    document.body
+                ) {
+                    document.body.appendChild(
+                        modal
+                    );
+                }
+
                 let settled =
                     false;
+
 
                 function finish(value) {
                     if (settled) {
