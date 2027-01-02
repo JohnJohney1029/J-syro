@@ -47,7 +47,7 @@
 
     <link
         rel="stylesheet"
-        href="workspace.css?v=5"
+        href="workspace.css?v=6"
     >
 
     <style>
@@ -408,12 +408,38 @@
             <div
                 class="titlebar-slider"
                 id="titlebarSlider"
-                aria-hidden="true"
             >
+                <button
+                    type="button"
+                    class="titlebar-slider-arrow"
+                    id="titlebarSliderLeft"
+                    aria-label="Scroll toolbar left"
+                >
+                    <svg viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M8.5 2 L4 6 L8.5 10 Z" fill="currentColor"/>
+                    </svg>
+                </button>
+
                 <div
-                    class="titlebar-slider-thumb"
-                    id="titlebarSliderThumb"
-                ></div>
+                    class="titlebar-slider-track"
+                    id="titlebarSliderTrack"
+                >
+                    <div
+                        class="titlebar-slider-thumb"
+                        id="titlebarSliderThumb"
+                    ></div>
+                </div>
+
+                <button
+                    type="button"
+                    class="titlebar-slider-arrow"
+                    id="titlebarSliderRight"
+                    aria-label="Scroll toolbar right"
+                >
+                    <svg viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M3.5 2 L8 6 L3.5 10 Z" fill="currentColor"/>
+                    </svg>
+                </button>
             </div>
 
         </header>
@@ -2611,9 +2637,12 @@
 
     const actions = document.querySelector(".titlebar-actions");
     const slider = document.getElementById("titlebarSlider");
+    const track = document.getElementById("titlebarSliderTrack");
     const thumb = document.getElementById("titlebarSliderThumb");
+    const leftBtn = document.getElementById("titlebarSliderLeft");
+    const rightBtn = document.getElementById("titlebarSliderRight");
 
-    if (!actions || !slider || !thumb) return;
+    if (!actions || !slider || !track || !thumb || !leftBtn || !rightBtn) return;
 
     let dragging = false;
     let dragStartX = 0;
@@ -2633,17 +2662,20 @@
 
         slider.classList.add("visible");
 
-        const track = slider.clientWidth;
+        const trackW = track.clientWidth;
         const thumbW = Math.max(
             36,
-            Math.round(track * actions.clientWidth / actions.scrollWidth)
+            Math.round(trackW * actions.clientWidth / actions.scrollWidth)
         );
         const left = Math.round(
-            (track - thumbW) * (actions.scrollLeft / max)
+            (trackW - thumbW) * (actions.scrollLeft / max)
         );
 
         thumb.style.width = thumbW + "px";
         thumb.style.left = left + "px";
+
+        leftBtn.disabled = actions.scrollLeft <= 1;
+        rightBtn.disabled = actions.scrollLeft >= max - 1;
     }
 
     actions.addEventListener("scroll", update, { passive: true });
@@ -2665,10 +2697,10 @@
     thumb.addEventListener("pointermove", function (e) {
         if (!dragging) return;
 
-        const track = slider.clientWidth;
+        const trackW = track.clientWidth;
         const thumbW = thumb.offsetWidth;
         const max = maxScroll();
-        const usable = Math.max(1, track - thumbW);
+        const usable = Math.max(1, trackW - thumbW);
 
         actions.scrollLeft =
             dragStartScroll +
@@ -2683,14 +2715,55 @@
     thumb.addEventListener("pointercancel", stopDrag);
 
     /* Click on the track jumps */
-    slider.addEventListener("pointerdown", function (e) {
+    track.addEventListener("pointerdown", function (e) {
         if (e.target === thumb) return;
 
-        const rect = slider.getBoundingClientRect();
+        const rect = track.getBoundingClientRect();
         const ratio = (e.clientX - rect.left) / rect.width;
 
         actions.scrollLeft = ratio * maxScroll();
     });
+
+    /* Arrow buttons: click scrolls, hold repeats */
+    function page(dir) {
+        actions.scrollBy({ left: dir * pageStep(), behavior: "smooth" });
+    }
+
+    function pageStep() {
+        return Math.max(120, Math.round(actions.clientWidth * 0.65));
+    }
+
+    function bindArrow(btn, dir) {
+        let timer = null;
+        let delay = null;
+
+        function stop() {
+            if (delay) clearTimeout(delay);
+            if (timer) clearInterval(timer);
+            delay = null;
+            timer = null;
+        }
+
+        btn.addEventListener("click", function () {
+            page(dir);
+        });
+
+        btn.addEventListener("pointerdown", function () {
+            stop();
+            delay = setTimeout(function () {
+                timer = setInterval(function () {
+                    actions.scrollLeft += dir * Math.max(60, actions.clientWidth * 0.12);
+                }, 120);
+            }, 380);
+        });
+
+        btn.addEventListener("pointerup", stop);
+        btn.addEventListener("pointerleave", stop);
+        btn.addEventListener("pointercancel", stop);
+    }
+
+    bindArrow(leftBtn, -1);
+    bindArrow(rightBtn, 1);
 
     /* Mouse wheel scrolls the toolbar sideways */
     actions.addEventListener("wheel", function (e) {

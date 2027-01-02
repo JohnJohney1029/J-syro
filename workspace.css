@@ -8754,25 +8754,75 @@ border:
 
     left: 8px !important;
     right: 8px !important;
-    bottom: 1px !important;
+    bottom: 2px !important;
 
-    height: 6px !important;
+    height: 20px !important;
 
     z-index: 60 !important;
 
     display: none;
     align-items: center;
+    gap: 6px;
+
+    pointer-events: none;
+}
+
+.titlebar-slider.visible {
+    display: flex;
+}
+
+.titlebar-slider-arrow {
+    flex: 0 0 auto;
+
+    width: 20px;
+    height: 20px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+
+    background: rgba(30, 30, 44, 0.9);
+    color: #b1a4ff;
+
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+.titlebar-slider-arrow svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+}
+
+.titlebar-slider-arrow:hover:not(:disabled) {
+    background: rgba(124, 108, 255, 0.35);
+    color: #ffffff;
+}
+
+.titlebar-slider-arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.titlebar-slider-track {
+    position: relative;
+    flex: 1 1 auto;
+
+    height: 6px;
+    min-width: 0;
 
     border-radius: 999px;
 
     background: rgba(255, 255, 255, 0.09);
 
     cursor: pointer;
+    pointer-events: auto;
     touch-action: none;
-}
-
-.titlebar-slider.visible {
-    display: flex;
 }
 
 .titlebar-slider-thumb {
@@ -8811,6 +8861,14 @@ border:
         left: 6px !important;
         right: 6px !important;
     }
+}
+
+
+/* Make room for the slider row under the toolbar when it is visible */
+
+.titlebar:has(.titlebar-slider.visible) .titlebar-actions,
+.titlebar:has(.titlebar-slider.visible) .titlebar-right .titlebar-actions {
+    bottom: 21px !important;
 }
 
 
