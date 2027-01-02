@@ -8771,6 +8771,11 @@ border:
     display: flex;
 }
 
+/* Show the slider only on the coding workspace, not over open modals. */
+body:has(.modal.open) .titlebar-slider {
+    display: none !important;
+}
+
 .titlebar-slider-arrow {
     flex: 0 0 auto;
 

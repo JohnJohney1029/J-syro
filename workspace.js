@@ -83061,8 +83061,7 @@ function renderWorkApps() {
 
 
         const enteredName =
-            window.prompt(
-                "Enter project name:",
+            await window.askProjectName(
                 app.name
                     .toLowerCase()
                     .replace(
